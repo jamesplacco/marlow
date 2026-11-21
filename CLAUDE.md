@@ -34,3 +34,6 @@ The repo is the source of truth. The site has no build step: edit `index.html`, 
 - Recovery order is fixed: copy the original to a `marlow-q-` key, read it back, and only then write the repaired record. Never remove or overwrite a stored record whose copy has not been verified, and never clip a recovery copy.
 - `FILE_MAX` and `ATT_BUDGET` are the only size limits. Any new record that can grow needs a cap that keeps a saved file under `FILE_MAX`, and a test that its own backup reloads.
 - A passed pattern check ends in the comparison step, never in a Next button.
+- A coach's decision is added beside an answer and never changes it. Keep `pr-reviews` append-only; the decision in force is the latest by the tutor's clock.
+- `FRESH` passages must stay unused anywhere else in the app (a test checks this). Do not reuse one in a lesson, the diagnostic, or a drill.
+- The diagnostic names a priority only at two or more observations of the same pattern. Do not lower that to make results look more decisive.
