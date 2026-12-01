@@ -37,3 +37,13 @@ The repo is the source of truth. The site has no build step: edit `index.html`, 
 - A coach's decision is added beside an answer and never changes it. Keep `pr-reviews` append-only; the decision in force is the latest by the tutor's clock.
 - `FRESH` passages must stay unused anywhere else in the app (a test checks this). Do not reuse one in a lesson, the diagnostic, or a drill.
 - The diagnostic names a priority only at two or more observations of the same pattern. Do not lower that to make results look more decisive.
+- Second-reader items (`SLIPS`) have a fixed key. Keep exactly one sound answer per passage, give every flawed item a `fix`, and list a second name in `ok` only when a careful reader could defend it.
+- Do not add a confidence prompt to lessons, review, fresh checks or the second reader: Jamie removed it. The diagnostic and practice sections keep theirs.
+- In review, keep the recall step before the passage is shown.
+- Today has one primary button (`#td-next`). Anything else goes in `#td-cta` as a plain link and must not repeat the card's link.
+- Your own text (`#own`, `pr-own`) has no answer key, so it is never graded. Its rule check may say what it flagged and never that a sentence is right. The signal words (`SIG_RE`) and the sentence split are rules: keep the line on the page that says both make mistakes.
+- A lesson's move (`MOVES`) is teaching, not a hint, and opening it must not change `wState.hints`. Its example must be on another subject than the lesson's passage (a test checks five words in a row), and the chapter it names must exist in the book. Changing a move changes what a lesson teaches: bump `CONTENT_VER`.
+- In review, a miss returns as the same question (`redo` for a keyed task, `rs` for a slip). The keyed rotation counts on `kq`, not `seen`.
+- In vocabulary review the verdict buttons stay hidden until the meaning has been shown.
+- `linkRefs` turns "sentence N" into a button only in the direct text of a question, hint, or feedback, never inside the student's own words, and never in a closed-book step.
+- The view is the part of the hash before the first `-`, so the `own` view uses `ow-` for its element ids. Do not name an element `own-...`.
