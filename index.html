@@ -1042,7 +1042,7 @@ p,li,dd{text-wrap:pretty}
   <section class="section band"><div class="wrap">
     <div class="head"><div class="eyebrow">Reading, from first principles</div><h2>Reading is two skills multiplied together. We make the first one automatic and teach the second one.</h2></div>
     <div class="split">
-      <div><div class="plate" style="font-size:1.35rem">Reading comprehension<br>= Decoding × Language comprehension<p class="small mt1" style="color:inherit;opacity:.85">A zero in either term gives zero. That is the whole diagnostic frame.</p></div></div>
+      <div><div class="plate" style="font-size:1.35rem">Reading comprehension<br>= Decoding × Language comprehension<p class="small mt1" style="color:inherit">A zero in either term gives zero. That is the whole diagnostic frame.</p></div></div>
       <div class="prose">
         <p><b>Writing is a code for speech, not for meaning.</b> The brain has no native reading circuit; it wires a visual word-recognition area to the spoken-language system it already has. You can read a word only as well as you would understand it said aloud.</p>
         <p><b>Decoding becomes automatic; then it stops mattering.</b> After a word has been sounded out a handful of times it is stored as an instant unit. Skilled readers recognize tens of thousands of words without effort, which frees working memory for meaning. By grade 9, nearly every strong student is here.</p>
@@ -1415,7 +1415,7 @@ p,li,dd{text-wrap:pretty}
 <main id="v-book" hidden>
   <section class="hero" style="padding-block:3.5rem 2.5rem"><div class="wrap grid">
     <div><div class="eyebrow">The book, first draft</div><h1 style="font-size:clamp(2rem,4.5vw,3.4rem)">Reading the Hard Stuff</h1><p class="lede">The Marlow Method in 37 chapters and nine parts: the moves, what moves the needle, applications, structure and voice, reading by domain, a part for parents, a part for tutors, the digital SAT up close, and the long reads. The appendix holds the method on one page, every drill answer, two practice sections with each wrong choice explained, thirty sentences to unpack, every question family by test with the move for it, the full root table, the word banks of 283 words, a 12-week plan, and a glossary. Read the whole draft here, free. Included with Marlow, and in print with every Reading Assessment.</p><div class="cta"><a class="btn" href="#book-reader">Read the book</a><a class="btn ghost" href="#programs">It comes with Marlow</a></div></div>
-    <div class="plate" style="font-size:1.3rem">"Every hard sentence has one word doing most of the work. Usually it is a small one: nearly, unless, rather than, alone. Find that word and the sentence opens."<br><span class="small" style="color:inherit;opacity:.8">From chapter 2</span></div>
+    <div class="plate" style="font-size:1.3rem">"Every hard sentence has one word doing most of the work. Usually it is a small one: nearly, unless, rather than, alone. Find that word and the sentence opens."<br><span class="small" style="color:inherit">From chapter 2</span></div>
   </div></section>
   <section class="section"><div class="wrap">
     <div class="head"><div class="eyebrow">Contents</div><h2>Nine parts. The moves, the training, every kind of passage, the SAT up close, and the books worth reading whole.</h2></div>
@@ -3709,7 +3709,8 @@ $("#w-listen").addEventListener("click",()=>{ if(L) speakSentences(L,wRoot,$("#w
 /* ---------- multimodal: say it aloud ---------- */
 const SAY_PROMPTS=["What is the main argument of this passage, in one sentence?","What is the strongest evidence for it? Point to the sentence.","What would a reasonable critic say?","What remains uncertain after reading it?"];
 const TIMERS={};
-function every(name,fn,ms){ clearInterval(TIMERS[name]); TIMERS[name]=setInterval(fn,ms); return TIMERS[name]; }
+/* a ticker whose display has been taken off the page (a skipped warm-up, a task that moved on) stops itself instead of failing four times a second */
+function every(name,fn,ms){ clearInterval(TIMERS[name]); const id=setInterval(()=>{ try{ fn(); }catch(e){ clearInterval(id); if(TIMERS[name]===id) delete TIMERS[name]; if(!(e instanceof TypeError)) throw e; } },ms); TIMERS[name]=id; return id; }
 function stopTimers(){ Object.keys(TIMERS).forEach(k=>{ clearInterval(TIMERS[k]); delete TIMERS[k]; }); }
 function openSay(box, title){
   box.hidden=false; let step=0, t0=null, tick=null;
@@ -4912,7 +4913,7 @@ function renderWarmup(root){
   wRoot.querySelectorAll(".s").forEach(s=>s.classList.toggle("focus",L.paras[0].includes(+s.dataset.i)));
   root.innerHTML=`<div class="card"><div class="eyebrow">Warm-up · oral reading, paragraph 1</div><p class="q" style="margin-top:.4rem">Read the first paragraph aloud, timed. Then the lesson.</p><p class="small" style="margin-bottom:.6rem">Sixty seconds that keep decoding automatic and tell the coach whether today's text is at the right level. Count misread or skipped words when you stop.</p><div class="row"><span class="timer num" id="wu-time">0:00</span><button class="btn sm" type="button" id="wu-btn">Start</button><button class="btn ghost sm" type="button" id="wu-skip">Skip today</button></div><div id="wu-out"></div></div>${preBeforeHtml(L)}`;
   let t0=null,tick=null;
-  $("#wu-skip").addEventListener("click",()=>{ wState.warm=true; wRoot.querySelectorAll(".s").forEach(s=>s.classList.remove("focus")); renderTasks(); });
+  $("#wu-skip").addEventListener("click",()=>{ clearInterval(TIMERS.wu); delete TIMERS.wu; wState.warm=true; wRoot.querySelectorAll(".s").forEach(s=>s.classList.remove("focus")); renderTasks(); });
   $("#wu-btn").addEventListener("click",()=>{ if(!t0){ t0=Date.now(); $("#wu-btn").textContent="Stop"; tick=every("wu",()=>{ const s=Math.floor((Date.now()-t0)/1000); $("#wu-time").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; },250); return; }
     clearInterval(tick); const ms=orfMeasure(wc,t0), wpm=ms.wpm; if(!ms.ok){ t0=null; orfRestart("wu",ms); return; } $("#wu-btn").disabled=true;
     $("#wu-out").innerHTML=`<div class="row mt1"><label class="small" style="font-weight:600">Words misread or skipped <input id="wu-err" type="number" min="0" max="${wc}" value="0" style="width:5rem;display:inline-block;margin-left:.4rem"></label><button class="btn sm" type="button" id="wu-save">Save and start</button></div>`;
@@ -5008,7 +5009,8 @@ function renderReview(){
   // reading log
   const drawLog=()=>{ const log=load("pr-readlog",[]); const week=log.filter(e=>daysAgo(e.at)<7); const mins=week.reduce((a,e)=>a+(+e.min||0),0), pages=week.reduce((a,e)=>a+(+e.pages||0),0); $("#rl-out").innerHTML=`<div class="fb ${mins>=150?"good":""}"><b>This week: ${mins} minutes, ${pages} pages</b>${mins>=150?"Over the 150-minute target. Volume is the lever that never saturates.":`${150-mins} minutes short of the weekly target.`}</div>`+(log.length?`<div class="tabwrap mt1"><table>${log.slice(0,6).map(e=>`<tr><td>${esc(e.title)}</td><td class="num">${+e.min||0} min</td><td class="num">${+e.pages||0} pp</td><td class="small">${daysAgo(e.at)===0?"today":daysAgo(e.at)+"d ago"}</td></tr>`).join("")}</table></div>`:""); };
   drawLog(); $("#rl-add").onclick=()=>{ const title=$("#rl-title").value.trim(), min=+$("#rl-min").value||0, pages=+$("#rl-pages").value||0; if(!title||!min) return toast("Title and minutes, at least."); const log=load("pr-readlog",[]); log.unshift({title,min,pages,at:Date.now()}); store("pr-readlog",log.slice(0,100)); $("#rl-title").value=""; $("#rl-min").value=""; $("#rl-pages").value=""; drawLog(); };
-  const ls=Object.values(lessons).sort((a,b)=>a.n-b.n); $("#rv-lessons").innerHTML=ls.length?`<div class="tabwrap"><table><tr><th>Lesson</th>${SESS_HEAD}</tr>${ls.map(s=>`<tr><td>${+s.n||0}. ${esc(s.title)}</td>${sessCells(s)}</tr>`).join("")}</table></div><p class="small mt1">${SESS_NOTE}</p>`:`<p class="small">None yet. <a href="#library">Open the library</a>.</p>`;
+  /* the number and title come from the lesson itself when a record (an older one, or one from a file) does not carry them */
+  const ls=Object.entries(lessons).filter(([id,s])=>s&&typeof s==="object"&&!Array.isArray(s)).map(([id,s])=>Object.assign({},s,{n:+s.n||(LESSONS[id]?LESSONS[id].n:0),title:typeof s.title==="string"&&s.title?s.title:(LESSONS[id]?LESSONS[id].title:id)})).sort((a,b)=>a.n-b.n); $("#rv-lessons").innerHTML=ls.length?`<div class="tabwrap"><table><tr><th>Lesson</th>${SESS_HEAD}</tr>${ls.map(s=>`<tr><td>${s.n?s.n+". ":""}${esc(s.title)}</td>${sessCells(s)}</tr>`).join("")}</table></div><p class="small mt1">${SESS_NOTE}</p>`:`<p class="small">None yet. <a href="#library">Open the library</a>.</p>`;
 }
 
 /* ---------- report ---------- */
