@@ -27,6 +27,7 @@ This repository holds the Marlow website and learning app as a single self-conta
 | Tutor view and the example six-week report | Illustrations with invented data, labeled as such |
 | What is not built | Accounts, sign-in, payment, a server, a shared tutor review queue, a roster, and tenant separation. Marlow for Teams and tutor certification are sold as manual pilots, and each page says what exists today, what is manual, and what is planned |
 | Results | None published. The founding cohort has not run; no outcome on this site is a measured result |
+| Stage, as the site states it | The home page carries a stage line under the first buttons, and the About page has a section (`#team-stage`) that sorts everything into live today, by hand in the pilot, and not built, with what the founding cohort measures and what it cannot show. No public page calls the rule coach AI, and the coached Program's procedures are labeled as written, not yet run |
 
 ## What is in it
 

@@ -47,3 +47,7 @@ The repo is the source of truth. The site has no build step: edit `index.html`, 
 - In vocabulary review the verdict buttons stay hidden until the meaning has been shown.
 - `linkRefs` turns "sentence N" into a button only in the direct text of a question, hint, or feedback, never inside the student's own words, and never in a closed-book step.
 - The view is the part of the hash before the first `-`, so the `own` view uses `ow-` for its element ids. Do not name an element `own-...`.
+- Public copy states the stage. Nothing that has not run yet (tutors other than the founder, recorded sessions, cohort results) is written as a track record; the home page carries the stage line (`#home-stage`) and the About page carries the built, by hand, not built table (`#team-stage`). Keep both true when the product changes.
+- The rule coach is never called AI on a public page. No model runs in the app.
+- What the FAQ says is free must match `GATE`: any three lessons; the practice sections are paid.
+- Consent to publish a student's outcome is asked separately from enrollment and is never tied to the price.
