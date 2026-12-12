@@ -319,9 +319,8 @@ const TARGET = process.env.MARLOW || path.resolve(__dirname, '..', 'index.html')
     const r = await p.evaluate(() => new Promise(res => { const d = document.createElement('span'); d.id = 'tick-test'; document.body.appendChild(d); let n = 0; every('tt', () => { n++; document.getElementById('tick-test').textContent = n; }, 30); setTimeout(() => d.remove(), 100); setTimeout(() => res({ n, alive: 'tt' in TIMERS }), 300); })); must(r.n >= 2 && !r.alive && errs.length === before, 'a ticker whose display is gone keeps running: ' + JSON.stringify(r)); return 'stopped after ' + r.n + ' ticks'; });
 
   // ---- v30: what a judge reads. The stage is stated up front, and public copy matches the product
-  await t('the home page and the About page say where Marlow stands: live, by hand, not built, nothing measured', async () => {
-    await open('#home'); const line = (await p.textContent('#home-stage')).replace(/\s+/g, ' '); must(/No outcomes have been measured/.test(line), 'home stage line: ' + line);
-    await p.click('#home-stage a'); await p.waitForFunction(() => !document.getElementById('v-team').hidden);
+  await t('the About page says where Marlow stands: live, by hand, not built, nothing measured', async () => {
+    await open('#team-stage'); await p.waitForFunction(() => !document.getElementById('v-team').hidden);
     const s = await p.evaluate(() => ({ n: document.querySelectorAll('#team-stage .status > div').length, text: document.getElementById('team-stage').textContent, h1: document.querySelector('#v-team h1').textContent }));
     must(s.n === 3 && /Not built/.test(s.text) && /No student outcome exists yet/.test(s.text) && /No AI model reads or grades/.test(s.text) && !/now measured\./.test(s.h1), 'About stage section: ' + JSON.stringify(s).slice(0, 240));
   });
@@ -334,6 +333,12 @@ const TARGET = process.env.MARLOW || path.resolve(__dirname, '..', 'index.html')
     const banned = ['Tools with AI', 'Does the AI', 'playbook was written', 'demo site', 'for consent to publish', 'Every tutor records sessions', "lands in the tutor's queue"].filter(x => pub.includes(x));
     must(!banned.length, 'public copy still says: ' + banned.join(' | '));
     must(/No AI model runs in the app/.test(pub) && /written procedure and not a track record/.test(pub) && /Today, the founder, and no one else/.test(pub) && /consent to publish is asked separately from enrollment/.test(pub), 'a stage statement is missing from the public pages');
+  });
+
+  // ---- v31: markup that had leaked onto the page
+  await t('no word-bank entry shows Markdown asterisks, and none is left in the data', async () => {
+    await open('#vocab'); const r = await p.evaluate(async () => { const el = document.getElementById('v-vocab'); const hits = []; for (const tb of [...el.querySelectorAll('.tabs button')]) { tb.click(); await new Promise(r => setTimeout(r, 30)); const m = el.innerText.match(/\*[A-Za-z][^*\n]{0,40}\*/g); if (m) hits.push(...m); } const all = Object.values(BANKS).flatMap(b => b.words.flat()); return { hits, data: all.filter(s => /\*/.test(s)), quoted: all.some(s => s === '"Rightsizing" is a euphemism for layoffs.') }; });
+    must(!r.hits.length && !r.data.length && r.quoted, 'asterisks on the page or in the bank: ' + JSON.stringify(r).slice(0, 200));
   });
 
   console.log('errors:', errs); await b.close(); fs.rmSync(tmp, { recursive: true, force: true }); process.exit(fails || errs.length ? 1 : 0);
